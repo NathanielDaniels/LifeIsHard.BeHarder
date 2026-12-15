@@ -11,6 +11,7 @@ import {
   ZoomableGroup,
 } from 'react-simple-maps';
 import { RACES_2026, SF_HOME, getNextRace, getDaysUntil, parseLocalDate } from '@/lib/race-data';
+import RaceResult from '@/components/shared/RaceResult';
 import { haversineDistance, formatMiles } from '@/lib/geo-utils';
 import { Waves, Bike } from 'lucide-react';
 
@@ -628,13 +629,17 @@ function FullRaceMap({ themeColor, onClose }: FullRaceMapProps) {
                 timeZone: 'UTC',
               }).format(parseLocalDate(race.date));
 
+              const resultLabel = race.result === 'DNS'
+                ? 'Did not start'
+                : [race.result, race.resultNote].filter(Boolean).join(', ') || 'completed';
+
               return (
                 <div
                   key={race.cityCode}
                   ref={(el) => { cardRefs.current[race.cityCode] = el; }}
                   role="button"
                   tabIndex={0}
-                  aria-label={`${race.name}, ${raceDate}${isPast ? ', completed' : `, ${daysUntil} days away`}`}
+                  aria-label={`${race.name}, ${raceDate}, ${isPast ? resultLabel : `${daysUntil} days away`}`}
                   aria-pressed={selectedRace === race.cityCode}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedRace(selectedRace === race.cityCode ? null : race.cityCode); } }}
                   className={`block px-5 py-4 border-b transition-all duration-200 cursor-pointer${isPast ? ' opacity-40 hover:opacity-70' : ''}`}
@@ -760,7 +765,7 @@ function FullRaceMap({ themeColor, onClose }: FullRaceMapProps) {
                       {isPast && (
                         race.result ? (
                           <div className="font-display text-2xl leading-none" style={{ color: themeColor }}>
-                            {race.result}
+                            <RaceResult race={race} />
                           </div>
                         ) : (
                           <div className="font-mono text-[10px] tracking-[0.15em] text-white/50">
@@ -783,7 +788,7 @@ function FullRaceMap({ themeColor, onClose }: FullRaceMapProps) {
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-white/30" />
-              Completed
+              Past races
             </span>
           </div>
         </nav>
@@ -868,6 +873,11 @@ function FullRaceMap({ themeColor, onClose }: FullRaceMapProps) {
                       {race.course && (
                         <div className="font-mono text-[10px] tracking-[0.1em] text-white/60 mt-1.5 text-center">
                           {race.course}
+                        </div>
+                      )}
+                      {isPast && race.result && (
+                        <div className="font-display text-xl leading-none mt-2" style={{ color: themeColor }}>
+                          <RaceResult race={race} />
                         </div>
                       )}
                       {/* Days until / Race Day */}

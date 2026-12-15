@@ -42,6 +42,7 @@ export interface Race {
   type: 'triathlon' | 'running';
   isTarget?: boolean;
   result?: string;
+  resultNote?: string;
   /** Overrides the default Mission Accomplished stamp on a finished race. */
   stamp?: RaceStamp;
   splits?: RaceSplit[];
@@ -201,7 +202,8 @@ export const RACES_2026: Race[] = [
     type: 'triathlon',
     distance: 'Long Course',
     course: '1.6km swim · 48km bike · 13km run',
-    description: 'CAF flagship event. Nothing left to prove, everything left to give.',
+    result: 'DNS',
+    description: 'Did not start.',
     website: 'https://www.challengedathletes.org/events/2026-san-diego-triathlon-challenge/',
     cityCode: 'SDG',
     stateFips: '06',
@@ -214,7 +216,10 @@ export const RACES_2026: Race[] = [
     type: 'running',
     distance: 'Full Marathon',
     course: '42.2km',
-    description: 'Closing out the year. Full send.',
+    result: '4:03:01',
+    resultNote: 'PR & BQ',
+    stamp: STAMP_FINISHED,
+    description: 'Patrick closed the season with a marathon personal record and a Boston qualifying time.',
     website: 'https://runsra.org/california-international-marathon/',
     cityCode: 'SAC',
     stateFips: '06',

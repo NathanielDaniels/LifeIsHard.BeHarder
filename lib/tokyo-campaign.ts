@@ -25,7 +25,7 @@ export type MajorState = "earned" | "next" | "open";
 /** The six original Abbott World Marathon Majors, in race-calendar order. */
 export const MAJORS: { city: string; state: MajorState; note?: string }[] = [
   { city: "Tokyo", state: "next", note: "Next" },
-  { city: "Boston", state: "open" },
+  { city: "Boston", state: "open", note: "2027" },
   { city: "London", state: "open" },
   { city: "Berlin", state: "open" },
   { city: "Chicago", state: "earned", note: CHICAGO_FINISH },
