@@ -159,7 +159,7 @@ export default function ComingSoonClient() {
     }
 
     return messages;
-  }, [connectionStatus, heartbeat, whoopStats.recovery, whoopStats.strain, whoopMode, isConnected]);
+  }, [connectionStatus, heartbeat, whoopStats.recovery, whoopStats.strain]);
 
   const mouseX = useSpring(0, { stiffness: 50, damping: 20 });
   const mouseY = useSpring(0, { stiffness: 50, damping: 20 });
@@ -768,7 +768,7 @@ export default function ComingSoonClient() {
               className="absolute -top-8 -left-4 text-[8rem] leading-none font-display opacity-20"
               style={{ color: themeColor }}
             >
-              "
+              &quot;
             </span>
             <h2 className="font-display text-[clamp(2.5rem,6vw,5rem)] font-bold leading-tight">
               THEY SAID IT WAS{' '}
@@ -871,7 +871,7 @@ export default function ComingSoonClient() {
               transition={{ delay: 0.1 }}
               className="font-display text-5xl md:text-7xl lg:text-8xl font-bold mb-6 tracking-tight leading-none"
             >
-              DON'T MISS <span style={{ color: themeColor }}>THE MOMENT.</span>
+              DON&apos;T MISS <span style={{ color: themeColor }}>THE MOMENT.</span>
             </motion.h2>
 
             <motion.p
@@ -927,7 +927,7 @@ export default function ComingSoonClient() {
               BECOME A <span style={{ color: themeColor }}>SPONSOR.</span>
             </span>
             <span className="text-white/50 text-base md:text-lg leading-relaxed block mb-8 max-w-lg mx-auto">
-              Put your brand behind an athlete who doesn't quit. Equipment, travel, race sponsorship, gear.
+              Put your brand behind an athlete who doesn&apos;t quit. Equipment, travel, race sponsorship, gear.
             </span>
             <span
               className="inline-flex items-center gap-2 font-display text-lg tracking-wider transition-all duration-300 group-hover:gap-3"
