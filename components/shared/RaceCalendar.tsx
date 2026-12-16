@@ -12,6 +12,7 @@ import {
   getDaysUntil,
   parseLocalDate,
 } from "@/lib/race-data";
+import RaceResult from "@/components/shared/RaceResult";
 import MiniRouteMap from "@/components/shared/MiniRouteMap";
 
 interface RaceCalendarProps {
@@ -251,7 +252,7 @@ function RaceCard({ race, isNext, themeColor }: RaceCardProps) {
       return;
     }
 
-    if (race.result && !hasStamped) {
+    if (race.result && race.result !== "DNS" && !hasStamped) {
       setHasStamped(true);
       stampTimerRef.current = setTimeout(() => setExpanded(true), 500);
     } else {
@@ -349,7 +350,7 @@ function RaceCard({ race, isNext, themeColor }: RaceCardProps) {
                           className="font-mono text-sm font-bold"
                           style={{ color: themeColor }}
                         >
-                          {race.result}
+                          <RaceResult race={race} />
                         </span>
                       </div>
                     )}
@@ -497,7 +498,7 @@ function RaceCard({ race, isNext, themeColor }: RaceCardProps) {
                   className="font-display text-3xl md:text-4xl tracking-wider"
                   style={{ color: themeColor }}
                 >
-                  {race.result}
+                  <RaceResult race={race} />
                 </div>
               </div>
             )}
@@ -617,7 +618,7 @@ function RaceCard({ race, isNext, themeColor }: RaceCardProps) {
                 className="font-display text-2xl md:text-3xl tracking-wide"
                 style={{ color: themeColor }}
               >
-                {race.result}
+                <RaceResult race={race} />
               </div>
             )}
 
@@ -641,7 +642,11 @@ function RaceCard({ race, isNext, themeColor }: RaceCardProps) {
           {hasStamped && race.result && (
             <motion.div
               {...stampMotion}
-              className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none"
+              className={`absolute z-10 flex items-center justify-center pointer-events-none ${
+                race.resultNote
+                  ? "right-0 bottom-0 w-[45%] max-w-40 sm:inset-0 sm:w-auto sm:max-w-none"
+                  : "inset-0"
+              }`}
             >
               <div className="relative">
                 <div className="absolute inset-0 rounded-xl bg-black/45 blur-md sm:hidden" />

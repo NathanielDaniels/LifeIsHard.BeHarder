@@ -42,6 +42,7 @@ export interface Race {
   type: 'triathlon' | 'running';
   isTarget?: boolean;
   result?: string;
+  resultNote?: string;
   /** Overrides the default Mission Accomplished stamp on a finished race. */
   stamp?: RaceStamp;
   splits?: RaceSplit[];
@@ -201,7 +202,9 @@ export const RACES_2026: Race[] = [
     type: 'triathlon',
     distance: 'Long Course',
     course: '1.6km swim · 48km bike · 13km run',
-    description: 'CAF flagship event. Nothing left to prove, everything left to give.',
+    result: 'DNS',
+    description:
+      'Six sprint triathlons. Five podiums. San Diego was going to be Patrick’s first long-course triathlon. He woke up sick on race morning and made the tough call to sit this one out.',
     website: 'https://www.challengedathletes.org/events/2026-san-diego-triathlon-challenge/',
     cityCode: 'SDG',
     stateFips: '06',
@@ -214,7 +217,11 @@ export const RACES_2026: Race[] = [
     type: 'running',
     distance: 'Full Marathon',
     course: '42.2km',
-    description: 'Closing out the year. Full send.',
+    result: '4:03:01',
+    resultNote: 'PR & BQ',
+    stamp: STAMP_FINISHED,
+    description:
+      'Two weeks before CIM, Patrick asked Dan Tun to fly out and pace him. On race day, Patrick nearly called it at a medical tent. Dan got him moving again, and the two sprinted the final 200 meters together. Patrick took 14:16 off his Chicago time and qualified for Boston.',
     website: 'https://runsra.org/california-international-marathon/',
     cityCode: 'SAC',
     stateFips: '06',
@@ -231,10 +238,11 @@ export const KEY_DATES = {
  * from the source data. A podium is any result placing 1st-3rd.
  */
 export function getSeasonStats() {
+  const finishes = RACES_2026.filter((race) => race.result && !['DNS', 'DNF', 'DSQ'].includes(race.result));
   return {
-    races: RACES_2026.length,
-    states: new Set(RACES_2026.map((r) => r.stateFips)).size,
-    podiums: RACES_2026.filter((r) => /^(1st|2nd|3rd)/.test(r.result ?? '')).length,
+    finishes: finishes.length,
+    states: new Set(finishes.map((r) => r.stateFips)).size,
+    podiums: finishes.filter((r) => /^(1st|2nd|3rd)/.test(r.result ?? '')).length,
   };
 }
 

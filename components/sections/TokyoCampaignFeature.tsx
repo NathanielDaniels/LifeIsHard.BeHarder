@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -10,17 +9,15 @@ import {
   GOFUNDME_DONATE_URL,
   TOKYO_RACE_DATE_ISO,
   TOKYO_RACE_DATE_LABEL,
-  daysToTokyo,
+  tokyoCountdownLabel,
 } from "@/lib/tokyo-campaign";
 
 const THEME = "var(--theme-color, #f97316)";
 const SCENE_FADE = "radial-gradient(ellipse 70% 80% at 50% 55%, #000 45%, transparent 100%)";
 
 /** Homepage trailer for the Tokyo campaign: the poster, the tracker, the way in. */
-export default function TokyoCampaignFeature() {
+export default function TokyoCampaignFeature({ days }: { days: number | null }) {
   const reduceMotion = useReducedMotion();
-  const [days, setDays] = useState<number | null>(null);
-  useEffect(() => setDays(daysToTokyo()), []);
 
   const reveal = (delay: number) =>
     reduceMotion
@@ -81,7 +78,7 @@ export default function TokyoCampaignFeature() {
           </motion.div>
 
           <p className="mt-8 font-mono text-[10px] tracking-[0.3em] uppercase text-white/35">
-            {days === null ? " " : `${days} days to the start line`}
+            {tokyoCountdownLabel(days)}
           </p>
         </div>
       </div>

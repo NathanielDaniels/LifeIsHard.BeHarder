@@ -73,7 +73,7 @@ export default function RaceGlobe({ themeColor }: RaceGlobeProps) {
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-8 font-mono text-[10px] tracking-[0.2em] text-white/60 uppercase">
-        <span>{seasonStats.races} Races</span>
+        <span>{seasonStats.finishes} Finishes</span>
         <span className="hidden sm:inline">·</span>
         <span>{seasonStats.states} States</span>
         <span className="hidden sm:inline">·</span>
