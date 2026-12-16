@@ -203,7 +203,8 @@ export const RACES_2026: Race[] = [
     distance: 'Long Course',
     course: '1.6km swim · 48km bike · 13km run',
     result: 'DNS',
-    description: 'Did not start.',
+    description:
+      'Six sprint triathlons. Five podiums. San Diego was going to be Patrick’s first long-course triathlon. He woke up sick on race morning and made the tough call to sit this one out.',
     website: 'https://www.challengedathletes.org/events/2026-san-diego-triathlon-challenge/',
     cityCode: 'SDG',
     stateFips: '06',
@@ -219,7 +220,8 @@ export const RACES_2026: Race[] = [
     result: '4:03:01',
     resultNote: 'PR & BQ',
     stamp: STAMP_FINISHED,
-    description: 'Patrick closed the season with a marathon personal record and a Boston qualifying time.',
+    description:
+      'Two weeks before CIM, Patrick asked Dan Tun to fly out and pace him. On race day, Patrick nearly called it at a medical tent. Dan got him moving again, and the two sprinted the final 200 meters together. Patrick took 14:16 off his Chicago time and qualified for Boston.',
     website: 'https://runsra.org/california-international-marathon/',
     cityCode: 'SAC',
     stateFips: '06',
