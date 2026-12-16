@@ -238,10 +238,11 @@ export const KEY_DATES = {
  * from the source data. A podium is any result placing 1st-3rd.
  */
 export function getSeasonStats() {
+  const finishes = RACES_2026.filter((race) => race.result && !['DNS', 'DNF', 'DSQ'].includes(race.result));
   return {
-    races: RACES_2026.length,
-    states: new Set(RACES_2026.map((r) => r.stateFips)).size,
-    podiums: RACES_2026.filter((r) => /^(1st|2nd|3rd)/.test(r.result ?? '')).length,
+    finishes: finishes.length,
+    states: new Set(finishes.map((r) => r.stateFips)).size,
+    podiums: finishes.filter((r) => /^(1st|2nd|3rd)/.test(r.result ?? '')).length,
   };
 }
 

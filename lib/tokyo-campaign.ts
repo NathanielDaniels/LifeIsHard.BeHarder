@@ -56,8 +56,15 @@ assertBudgetAddsUp();
 
 export const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 
-/** Whole days from `now` to race day, never negative. */
-export function daysToTokyo(now = new Date()): number {
+/** Whole local days until the start. Retire the countdown after race day. */
+export function daysToTokyo(now = new Date()): number | null {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.max(0, Math.round((RACE_DAY.getTime() - today.getTime()) / 86_400_000));
+  const days = Math.round((RACE_DAY.getTime() - today.getTime()) / 86_400_000);
+  return days < 0 ? null : days;
+}
+
+export function tokyoCountdownLabel(days: number | null): string {
+  if (days === null) return "\u00a0";
+  if (days === 0) return "Race day";
+  return `${days} ${days === 1 ? "day" : "days"} to the start line`;
 }

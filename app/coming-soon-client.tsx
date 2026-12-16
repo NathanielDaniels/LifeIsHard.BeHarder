@@ -9,7 +9,8 @@ import { useWhoop } from '@/contexts/WhoopContext';
 import GlitchText from '@/components/shared/GlitchText';
 import AnimatedCounter from '@/components/shared/AnimatedCounter';
 import FloatingParticles from '@/components/shared/FloatingParticles';
-import { getDaysUntil, getDaysSince, parseLocalDate, getNextRace } from '@/lib/race-data';
+import { getDaysSince, parseLocalDate } from '@/lib/race-data';
+import { daysToTokyo } from '@/lib/tokyo-campaign';
 import dynamic from 'next/dynamic';
 
 const BiometricCard = dynamic(() => import('@/components/shared/BiometricCard'), { ssr: false });
@@ -23,7 +24,6 @@ import CustomCursor from '@/components/shared/CustomCursor';
 
 const ACCIDENT_DATE = parseLocalDate('2020-11-01');
 const SOBRIETY_DATE = parseLocalDate('2020-01-20');
-const NATIONALS_DATE = parseLocalDate('2026-08-09');
 const ENABLE_BOOT_SEQUENCE = process.env.NEXT_PUBLIC_ENABLE_BOOT_SEQUENCE === 'true';
 const DEFERRED_SECTION_ROOT_MARGIN = '900px';
 
@@ -108,10 +108,7 @@ export default function ComingSoonClient() {
   const [mounted, setMounted] = useState(false);
   const [daysSinceAccident, setDaysSinceAccident] = useState(0);
   const [daysSober, setDaysSober] = useState(0);
-  const [daysUntilRace, setDaysUntilRace] = useState(0);
-  const [isRaceDay, setIsRaceDay] = useState(false);
-  const [daysUntilNationals, setDaysUntilNationals] = useState(0);
-  const [showNationals, setShowNationals] = useState(false);
+  const [tokyoDays, setTokyoDays] = useState<number | null>(null);
   const [showScrollHint, setShowScrollHint] = useState(false);
   const hasScrolledRef = useRef(false);
 
@@ -196,11 +193,7 @@ export default function ComingSoonClient() {
     const recompute = () => {
       setDaysSinceAccident(getDaysSince(ACCIDENT_DATE));
       setDaysSober(getDaysSince(SOBRIETY_DATE));
-      const next = getNextRace();
-      const daysToRace = next ? getDaysUntil(parseLocalDate(next.date)) : 0;
-      setDaysUntilRace(daysToRace);
-      setIsRaceDay(!!next && daysToRace === 0);
-      setDaysUntilNationals(getDaysUntil(NATIONALS_DATE));
+      setTokyoDays(daysToTokyo());
     };
 
     recompute();
@@ -753,7 +746,7 @@ export default function ComingSoonClient() {
         </motion.div>
       </section>
 
-      <TokyoCampaignFeature />
+      <TokyoCampaignFeature days={tokyoDays} />
 
       {/* === THE STORY / STATS === */}
       <section className="relative flex items-center justify-center pt-32 pb-16 md:pt-48 md:pb-20 px-6">
@@ -818,10 +811,14 @@ export default function ComingSoonClient() {
             </div>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
+          <div className={`grid grid-cols-1 gap-8 md:gap-12 ${mounted && tokyoDays === null ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}>
             {[
               { value: daysSinceAccident, label: 'DAYS SINCE ACCIDENT' },
               { value: daysSober, label: 'DAYS SOBER' },
+              ...(tokyoDays === null ? [] : [{
+                value: tokyoDays === 0 ? 'RACE DAY' : tokyoDays,
+                label: tokyoDays === 0 ? 'TOKYO 2027' : `${tokyoDays === 1 ? 'DAY' : 'DAYS'} UNTIL TOKYO 2027`,
+              }]),
             ].map((stat, i) => (
               <motion.div
                 key={stat.label}
@@ -835,63 +832,15 @@ export default function ComingSoonClient() {
                   className="font-display text-[clamp(3.5rem,10vw,7rem)] font-bold leading-none"
                   style={{ color: themeColor }}
                 >
-                  <AnimatedCounter value={stat.value} duration={2000 + i * 300} />
+                  {typeof stat.value === 'number' ? (
+                    <AnimatedCounter key={stat.value} value={stat.value} duration={2000 + i * 300} />
+                  ) : stat.value}
                 </div>
                 <div className="font-mono text-[0.7rem] md:text-[0.8rem] tracking-[0.3em] text-white/70 mt-2 font-medium">
                   {stat.label}
                 </div>
               </motion.div>
             ))}
-
-            {/* Toggleable race countdown */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.5 }}
-              className="text-center cursor-pointer select-none group"
-              onClick={() => setShowNationals((prev) => !prev)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setShowNationals((prev) => !prev); }}
-              aria-label={showNationals ? 'Show days until next race' : 'Show days until nationals'}
-            >
-              <div className="relative overflow-hidden">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={showNationals ? 'nationals' : 'next-race'}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -20 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <div
-                      className={`font-display font-bold leading-none ${
-                        !showNationals && isRaceDay
-                          ? 'text-[clamp(2.5rem,8vw,5.5rem)] whitespace-nowrap'
-                          : 'text-[clamp(3.5rem,10vw,7rem)]'
-                      }`}
-                      style={{ color: themeColor }}
-                    >
-                      {!showNationals && isRaceDay ? (
-                        'RACE DAY!'
-                      ) : (
-                        <AnimatedCounter value={showNationals ? daysUntilNationals : daysUntilRace} duration={2600} />
-                      )}
-                    </div>
-                    <div className="font-mono text-[0.7rem] md:text-[0.8rem] tracking-[0.3em] text-white/70 mt-2 font-medium">
-                      {showNationals ? 'DAYS UNTIL NATIONALS' : isRaceDay ? 'GO TIME' : 'DAYS UNTIL NEXT RACE'}
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-              <div
-                className="font-mono text-[0.55rem] tracking-[0.2em] mt-3 transition-opacity duration-300 opacity-0 group-hover:opacity-100"
-                style={{ color: `${themeColor}99` }}
-              >
-                TAP TO {showNationals ? 'SEE NEXT RACE' : 'SEE NATIONALS'}
-              </div>
-            </motion.div>
           </div>
         </motion.div>
       </section>
